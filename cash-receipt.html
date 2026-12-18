@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>현금영수증 의무발행 셀프체크</title>
+<meta name="claude:search" content="우리 업종이 현금영수증 의무발행업종인지 스스로 확인하는 셀프체크 도구입니다. 업종 이름을 검색하거나 분류별 목록에서 고르면 의무발행 여부, 10만원 이상 현금거래 발급 의무, 가맹점 가입 기한, 미발급 가산세가 바로 표시됩니다. 짙은 남색 바탕의 검색형 체크리스트이며 현금영수증 의무발행업종 조회, 내 업종 찾기 도구로도 불립니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--card:#10325a;--line:#24507f;--ink:#f4f8fc;--mute:#a9c1d9;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7be0b0;--warn:#ffd27a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:920px;margin:0 auto}
+.top{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem);background:linear-gradient(180deg,#0a2540,#0d2d4f)}
+h1{font:300 clamp(32px,6vw,50px)/1.1 "Hanken Grotesk","Noto Sans KR",sans-serif;margin:0 0 14px}
+h1 b{font-weight:700}
+.lead{color:var(--mute);max-width:62ch;margin:0}
+.mid{background:#0c2b4b;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.step{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--sky);margin:26px 0 10px;font-size:15px}
+.step:first-child{margin-top:0}
+.step i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sky);color:var(--bg);font-size:14px;flex:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.opts button{min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;padding:10px 12px;text-align:left}
+.opts b{display:block;font-size:16.5px}.opts small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.opts button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:var(--bg)}.opts button[aria-pressed=true] small{color:#18406a}
+input[type=search]{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--sky);border-radius:10px;min-height:52px;padding:10px 14px;width:100%}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.hits{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.chip small{color:var(--mute);margin-left:6px;font-size:12.5px}
+.chip[aria-pressed=true]{background:var(--sky);color:var(--bg);border-color:var(--sky)}.chip[aria-pressed=true] small{color:#18406a}
+.chip.none{border-style:dashed}
+.new{display:inline-block;font-size:11.5px;font-weight:700;color:var(--bg);background:var(--warn);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:8px}
+summary{cursor:pointer;padding:12px 16px;font-weight:500;min-height:44px}
+summary span{color:var(--mute);font-weight:400;font-size:14px;margin-left:6px}
+details .hits{padding:0 14px 14px;margin:0}
+.verdict{border-radius:16px;padding:22px 24px;background:var(--card);border-left:8px solid var(--line)}
+.verdict .lab{font-size:14px;color:var(--mute);margin:0 0 6px}
+.verdict h2{font-size:clamp(22px,3.4vw,30px);line-height:1.3;margin:0 0 10px}
+.verdict p{margin:0}
+.verdict.yes{border-color:var(--pink)}.verdict.soon{border-color:var(--warn)}.verdict.no{border-color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{font-size:16px;margin:0 0 8px;color:var(--sky)}
+.card ul{margin:0;padding-left:1.1em}.card li{margin-bottom:5px;font-size:15px}
+.big{font:700 34px/1 "Hanken Grotesk";color:var(--pink);margin:2px 0 6px}
+.law{color:var(--mute);font-size:13.5px;margin-top:8px}
+.empty{color:var(--mute);background:var(--card);border-radius:14px;padding:20px;border:1px dashed var(--line)}
+.contact{background:var(--sky);color:var(--bg);border-radius:14px;padding:20px 22px;margin-top:26px}
+.contact h3{margin:0 0 6px;font-size:17px}.contact p{margin:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts button,.acts a{flex:1 1 200px;display:grid;place-items:center;min-height:48px;border-radius:10px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;text-align:center;padding:8px 12px}
+.acts button{background:var(--bg);color:var(--ink);border:0}
+.acts a{background:#03c75a;color:#fff}
+#cmsg{margin:10px 0 0;font-size:14px;font-weight:500}
+#ctext{width:100%;min-height:140px;margin-top:10px;font:13px/1.5 "Noto Sans KR",sans-serif;color:var(--bg);background:#fff;border:0;border-radius:8px;padding:10px}
+.fine{color:var(--mute);font-size:13px;margin-top:22px}
+</style>
+</head>
+<body>
+
+
+<section class="band top"><div class="in">
+<h1><b>현금영수증</b> 의무발행 셀프체크</h1>
+<p class="lead">우리 업종이 '현금영수증 의무발행업종'인지 확인해 보세요. 의무발행업종은 10만원 이상을 현금(계좌이체 포함)으로 받으면 손님이 요청하지 않아도 현금영수증을 발급해야 하고, 빠뜨리면 금액의 20%가 가산세로 붙습니다. 입력한 내용은 저장되거나 전송되지 않습니다.</p>
+</div></section>
+
+<section class="band mid"><div class="in">
+<div class="step"><i>1</i>사업자 유형을 고르세요</div>
+<div class="opts" id="types"></div>
+<div class="step"><i>2</i>업종을 검색하거나 목록에서 고르세요</div>
+<input type="search" id="q" placeholder="예: 학원, 미용실, 인테리어, 약국, 헬스장" aria-label="업종 검색" autocomplete="off">
+<div class="hits" id="hits"></div>
+<p class="hint">사업자등록증의 '종목'에 적힌 이름으로 찾으면 정확해요. 여러 업종을 하면 업종마다 따로 확인하세요.</p>
+<div id="cats"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<div class="step"><i>✓</i>결과</div>
+<div id="result"></div>
+<div class="contact" id="contact"></div>
+<p class="fine">이 페이지는 스스로 확인해 보는 참고 자료이며 세무 자문이 아닙니다. 의무발행업종 여부는 한국표준산업분류에 따른 업종코드로 판정하므로, 애매하면 홈택스 또는 관할 세무서에서 업종코드를 확인하세요. 소득세법 시행령 별표 3의3(2026년 12월 기준)과 2027년 1월 1일 추가 예정 업종을 반영했습니다.</p>
+</div></section>
+
+<script>
+{
+const TALK="https://talk.naver.com/WLHVUG8";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* [분류, [업종, 검색어(쉼표), 비고, 시행(2026/2027)]] */
+const C=[
+['사업서비스업',[['변호사업','법률,로펌'],['공인회계사업','회계사'],['세무사업','세무,기장'],['변리사업','특허'],['건축사업','설계'],['법무사업','등기'],['심판변론인업'],['경영지도사업','컨설팅'],['기술지도사'],['감정평가사업','감정'],['손해사정인업','보험'],['통관업','관세사'],['기술사업'],['측량사업'],['공인노무사업','노무'],['행정사업']]],
+['보건업',[['종합병원','병원'],['일반병원','병원'],['치과병원','치과'],['한방병원','한방'],['요양병원','요양'],['일반의원','의원,내과,소아과,피부과,안과,성형외과,이비인후과,정형외과,산부인과,비뇨기과,정신과,병원'],['기타의원','의원,마취통증,가정의학,재활,영상의학'],['치과의원','치과,임플란트'],['한의원','한의,한약'],['수의업','동물병원,수의사'],['앰뷸런스 서비스업','구급차,사설구급']]],
+['숙박·음식점업',[['일반유흥 주점업','유흥,룸살롱,룸,단란주점,노래주점,가라오케'],['무도유흥 주점업','나이트,클럽,캬바레'],['일반 및 생활 숙박시설운영업','호텔,모텔,여관,펜션,리조트,콘도,레지던스,게스트하우스,민박'],['출장 음식 서비스업','출장뷔페,케이터링,출장요리'],['고시원 운영업','고시텔'],['숙박공유업','에어비앤비,공유숙박'],['그 외 기타 숙박업','하숙,기숙','','2027']]],
+['교육서비스업',[['일반 교습 학원','학원,입시,보습,수학,영어,과외,교습소'],['예술 학원','미술,음악,피아노,발레,댄스,무용,실용음악'],['외국어학원 및 기타 교습학원','어학,영어회화,외국어'],['운전학원','자동차운전,운전면허'],['태권도 및 무술 교육기관','태권도,합기도,검도,주짓수,복싱,유도'],['기타 스포츠 교육기관','요가,필라테스,골프레슨,수영강습,스포츠교실,클라이밍'],['기타 교육지원 서비스업','교육컨설팅,유학원'],['청소년 수련시설 운영업','수련원,캠프','교육 목적용'],['기타 기술 및 직업훈련학원','직업훈련,기술학원,미용학원,요리학원,바리스타'],['컴퓨터 학원','코딩,컴퓨터교육'],['그 외 기타 교육기관','평생교육,교육기관']]],
+['스포츠·여가',[['골프장 운영업','골프'],['골프 연습장 운영업','스크린골프,골프연습장'],['체력단련시설 운영업','헬스,헬스장,피트니스,PT,크로스핏'],['실내 경기장 운영업'],['실외 경기장 운영업'],['스키장 운영업','스키'],['종합 스포츠시설 운영업','스포츠센터'],['수영장 운영업','수영'],['볼링장 운영업','볼링'],['그 외 기타 스포츠시설 운영업','스쿼시,탁구장,당구장,배드민턴,풋살,테니스'],['낚시장 운영업','낚시터,실내낚시','','2026'],['기타 수상오락 서비스업','수상레저,카약,제트스키,수상스키','','2026']]],
+['미용·신체관리·생활서비스',[['두발 미용업','미용실,헤어샵,헤어,미장원'],['피부 미용업','피부관리,에스테틱,왁싱'],['손·발톱 관리 미용업 등 기타 미용업','네일,속눈썹,메이크업,반영구'],['비만 관리 센터 등 기타 신체 관리 서비스업','비만관리,체형관리,다이어트'],['마사지업','발마사지,스포츠마사지,마사지'],['산후 조리원','산후조리'],['예식장업','웨딩홀,결혼식장'],['결혼 상담 및 준비 서비스업','결혼정보,웨딩플래너,결혼준비'],['장례식장 및 장의 관련 서비스업','장례,상조'],['묘지 분양 및 관리업','묘지,납골,봉안'],['애완동물 장묘 및 보호 서비스업','반려동물장례,펫장례,애견호텔,펫호텔'],['인물 사진 및 행사용 영상 촬영업','사진관,스튜디오,웨딩촬영,영상촬영'],['사진 처리업','사진인화,현상','','2026'],['의류 임대업','드레스대여,한복대여,턱시도'],['독서실 운영업','독서실,스터디카페'],['자동차 세차업','세차,디테일링'],['주차장 운영업','주차'],['여행사업','여행사'],['기타 여행보조 및 예약 서비스업','여행예약'],['보육시설 운영업','놀이방,탁아,보육','인가받은 어린이집 제외','2027']]],
+['부동산·건설·운송',[['부동산 중개 및 대리업','부동산,공인중개사,중개'],['부동산 투자 자문업','부동산컨설팅'],['실내건축 및 건축마무리 공사업','인테리어,리모델링,욕실,타일,창호공사','도배업만 하는 경우 제외'],['이사화물 운송주선사업','이사,포장이사'],['전세버스 운송업','전세버스,관광버스'],['특수여객자동차 운송업','장의차,특수여객'],['여객 자동차 터미널 운영업','터미널']]],
+['자동차·수리',[['자동차 종합 수리업','카센터,정비,자동차정비,공업사'],['자동차 전문 수리업','타이어,판금,도색,광택,카오디오'],['자동차 부품 및 내장품 판매업','자동차용품,타이어판매,블랙박스'],['중고자동차 소매업 및 중개업','중고차'],['자동차 중개업','차량중개'],['모터사이클 수리업','오토바이수리'],['모터사이클 및 부품 소매업','오토바이부품','부품 판매만 해당'],['운송장비용 주유소 운영업','주유소,충전소,LPG'],['가전제품 수리업','가전수리'],['통신장비 수리업','휴대폰수리'],['컴퓨터 및 주변 기기 수리업','컴퓨터수리'],['보일러수리 등 기타 가정용품 수리업','보일러,가정용품수리'],['시계, 귀금속 및 악기 수리업','시계수리,악기수리'],['가죽, 가방 및 신발 수리업','구두수선,가방수선'],['의복 및 기타 가정용 직물제품 수리업','수선,옷수선']]],
+['소매업',[['백화점'],['대형마트','마트'],['체인화 편의점','편의점'],['기타 대형 종합소매업','아울렛,쇼핑몰'],['시계 및 귀금속 소매업','금은방,귀금속,주얼리,보석'],['안경 및 렌즈 소매업','안경,렌즈,안경원'],['의약품 및 의료용품 소매업','약국,약'],['의료용 기구 소매업','의료기기,보청기'],['건강보조식품 소매업','건강식품,홍삼,영양제'],['가구 소매업','가구,침대,소파'],['중고가구 소매업','중고가구'],['가전제품 소매업','가전,전자제품'],['중고 가전제품 및 통신장비 소매업','중고가전,중고폰'],['전기용품 및 조명장치 소매업','조명,전기용품'],['통신기기 소매업','휴대폰,핸드폰,대리점,폰가게'],['컴퓨터 및 주변장치, 소프트웨어 소매업','컴퓨터,노트북,소프트웨어'],['사진기 및 사진용품 소매업','카메라'],['주방용품 및 가정용 유리, 요업 제품 소매업','주방용품,그릇'],['가정용 직물제품 소매업','침구,커튼,이불'],['페인트, 창호 및 기타 건설자재 소매업','창호,샷시,건자재,페인트'],['벽지, 마루덮개 및 장판류 소매업','벽지,장판,마루'],['철물 및 난방용구 소매업','철물'],['공구 소매업','공구'],['운동 및 경기용품 소매업','스포츠용품,골프용품,등산용품'],['자전거 및 기타 운송장비 소매업','자전거,전동킥보드'],['악기 소매업','악기'],['게임용구, 인형 및 장난감 소매업','장난감,완구'],['예술품 및 골동품 소매업','미술품,골동품,갤러리'],['기념품, 관광 민예품 및 장식용품 소매업','기념품,기념품점,장식용품','','2026'],['의복 소매업','옷가게,의류,옷'],['신발 소매업','신발'],['가방 및 기타 가죽제품 소매업','가방'],['의복 액세서리 및 모조 장신구 소매업','액세서리,악세서리'],['애완용 동물 및 관련용품 소매업','애견,펫샵,반려동물용품,애완'],['서적, 신문 및 잡지류 소매업','서점,책'],['곡물, 곡분 및 가축사료 소매업','곡물,쌀,사료'],['육류 소매업','정육점,정육']]],
+['제조업(소비자 직접 판매)',[['구두류 제조업','수제화'],['남자용 겉옷 제조업','양복점,맞춤양복'],['여자용 겉옷 제조업','양장점,맞춤옷']]],
+['통신판매업',[['전자상거래 소매업','온라인쇼핑몰,스마트스토어,인터넷판매','위 의무발행업종의 재화·용역을 판매하는 경우만'],['전자상거래 소매 중개업','오픈마켓','위 의무발행업종의 재화·용역을 중개하는 경우만'],['기타 통신 판매업','홈쇼핑,통신판매','위 의무발행업종의 재화·용역을 판매하는 경우만']]]
+];
+const ALL=C.flatMap(([cat,l])=>l.map(([n,k='',note='',y=''])=>({cat,n,k,note,y})));
+const NOT=[['일반음식점','음식점,식당,카페,커피,제과,빵집,치킨,분식,술집,호프,포차'],['편의점 외 일반 소매점(슈퍼마켓·식료품)','슈퍼,식료품,과일,채소,반찬'],['택시·버스','택시,버스'],['세탁소','세탁'],['꽃집','꽃,화원'],['도배업','도배'],['인가받은 어린이집','어린이집,유치원']];
+const S={type:null,pick:null};
+const norm=s=>s.replace(/[\s·,.()]/g,'').toLowerCase();
+const tag=y=>y?`<span class="new">${y}.1.1~</span>`:'';
+$('#types').innerHTML=[['corp','법인',''],['ind','개인사업자','일반·간이·면세 모두 해당']].map(t=>`<button type="button" data-t="${t[0]}" aria-pressed="false"><b>${t[1]}</b>${t[2]?`<small>${t[2]}</small>`:''}</button>`).join('');
+const chip=(x,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${S.pick===i}">${esc(x.n)}${tag(x.y)}<small>${esc(x.cat)}</small></button>`;
+$('#cats').innerHTML=`<p class="hint" style="margin-top:18px">분류별 전체 목록(${ALL.length}개)</p>`+C.map(([cat,l])=>`<details><summary>${esc(cat)}<span>${l.length}개</span></summary><div class="hits">${ALL.map((x,i)=>x.cat==cat?chip(x,i):'').join('')}</div></details>`).join('');
+function search(){
+  const q=norm($('#q').value);
+  if(!q){$('#hits').innerHTML='';return}
+  const sc=(n,k)=>{const ks=k.split(',').filter(Boolean).map(norm);if(ks.includes(q)||norm(n)==q)return 0;if(norm(n).includes(q))return 1;if(ks.some(w=>w.includes(q)||q.includes(w)))return 2;return 9};
+  const r=[...ALL.map((x,i)=>({s:sc(x.n,x.k),h:chip(x,i)})),...NOT.map(([n,k],j)=>({s:sc(n,k),h:`<button type="button" class="chip none" data-no="${j}" aria-pressed="${S.pick==='n'+j}">${esc(n)}<small>의무발행업종 아님</small></button>`}))].filter(x=>x.s<9).sort((a,b)=>a.s-b.s);
+  $('#hits').innerHTML=r.map(x=>x.h).join('')||`<button type="button" class="chip none" data-no="x" aria-pressed="${S.pick==='nx'}">목록에서 찾지 못했어요<small>결과 보기</small></button>`;
+}
+function sync(){document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i!=null?S.pick===+b.dataset.i:S.pick==='n'+b.dataset.no));
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',S.type==b.dataset.t))}
+let summary='';
+function result(){
+  sync();
+  if(S.pick==null){$('#result').innerHTML='<div class="empty">업종을 고르면 결과가 여기에 나옵니다.</div>';summary='';return}
+  const join=S.type=='corp'?'의무발행업종에 해당하게 된 날이 속하는 달의 말일부터 3개월 안에':S.type=='ind'?'의무발행업종에 해당하게 된 날부터 60일 안에':'개인사업자는 해당일부터 60일, 법인은 해당일이 속하는 달 말일부터 3개월 안에';
+  let cls,head,body,label,cards='';
+  if(typeof S.pick=='number'){
+    const x=ALL[S.pick];label=`${x.cat} · ${x.n}`;
+    cls=x.y=='2027'?'soon':'yes';
+    head=x.y=='2027'?'2027년 1월 1일 거래분부터 의무발행업종이 됩니다':'현금영수증 의무발행업종입니다';
+    body=(x.y=='2026'?'2026년 1월 1일 거래분부터 새로 추가된 업종입니다. ':'')+'거래 한 건이 10만원 이상(부가세 포함)이고 현금(계좌이체 포함)으로 받았다면 손님이 요청하지 않아도 현금영수증을 발급해야 합니다.'+(x.note?` (${x.note})`:'');
+    cards=`<div class="cards">
+<div class="card"><h3>꼭 지킬 것</h3><ul>
+<li>10만원 이상 현금 거래는 손님 요청과 관계없이 발급</li>
+<li>손님이 번호를 알려 주지 않으면 국세청 지정번호(010-000-1234)로 거래일부터 5일 안에 발급</li>
+<li>현금영수증 가맹점 가입: ${join}</li>
+<li>사업자에게 세금계산서·계산서를 발급한 거래는 현금영수증을 따로 발급하지 않아도 돼요</li></ul></div>
+<div class="card"><h3>빠뜨리면</h3><p class="big">20%</p><p>발급하지 않은 금액의 20%가 가산세로 부과돼요. 가맹점에 가입하지 않으면 미가입 기간 소비자 상대 수입금액의 1%가 별도로 붙어요.</p><p class="law">소득세법 §162의3④·§81의9, 법인세법 §117의2·§75의6, 시행령 별표 3의3</p></div></div>`;
+  }else{
+    const n=S.pick=='nx'?null:NOT[+S.pick.slice(1)];label=n?n[0]:'목록에 없는 업종';
+    cls='no';head=n?'현금영수증 의무발행업종이 아니에요':'의무발행업종 목록에서 찾지 못했어요';
+    body=n?`${n[0]}은(는) 의무발행업종 목록에 없습니다. 손님이 요청할 때 현금영수증을 발급하면 됩니다.`:'검색한 업종이 목록에 없다면 의무발행업종이 아닐 가능성이 높지만, 업종 이름이 달라 못 찾았을 수 있어요. 사업자등록증의 업종코드로 다시 확인해 보세요.';
+    cards=`<div class="cards"><div class="card"><h3>그래도 확인할 것</h3><ul>
+<li>소비자 상대 업종으로 직전 연도 수입금액이 2,400만원 이상인 개인사업자는 현금영수증 가맹점 가입 의무가 있어요</li>
+<li>가맹점이라면 손님이 요청할 때 현금영수증을 거부하거나 사실과 다르게 발급하면 불이익이 있어요</li>
+<li>여러 업종을 함께 하면 다른 업종이 의무발행업종일 수 있어요</li></ul></div>
+<div class="card"><h3>정확히 확인하려면</h3><p>홈택스에서 사업자등록증의 업종코드를 확인하거나, 관할 세무서·담당 세무대리인에게 의무발행업종 해당 여부를 문의하세요.</p></div></div>`;
+  }
+  $('#result').innerHTML=`<div class="verdict ${cls}"><p class="lab">${esc(S.type=='corp'?'법인':S.type=='ind'?'개인사업자':'사업자 유형 미선택')} · ${esc(label)}</p><h2>${esc(head)}</h2><p>${esc(body)}</p></div>${cards}`;
+  summary=`[현금영수증 의무발행 셀프체크 결과]\n유형: ${S.type=='corp'?'법인':S.type=='ind'?'개인사업자':'미선택'}\n업종: ${label}\n결과: ${head}\n${body}`;
+  $('#cmsg').textContent='';$('#ctext').hidden=true;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]');if(t){S.type=S.type==t.dataset.t?null:t.dataset.t;result();return}
+  const c=e.target.closest('.chip');if(!c)return;
+  const v=c.dataset.i!=null?+c.dataset.i:'n'+c.dataset.no;S.pick=S.pick===v?null:v;result();
+  if(S.pick!=null)$('#result').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#q').addEventListener('input',()=>{search();sync()});
+
+$('#contact').innerHTML=`<h3>판단이 애매하다면</h3><p>① '결과 복사'를 누르고 ② 네이버 톡톡 대화창에 붙여넣어 보내 주세요. 실제로 하는 사업 내용을 함께 적어 주시면 더 정확히 답변드릴 수 있어요.</p>
+<div class="acts"><button type="button" id="copy">결과 복사</button><a href="${TALK}" target="_blank" rel="noopener">네이버 톡톡으로 문의</a></div><p id="cmsg"></p><textarea id="ctext" readonly hidden aria-label="복사할 결과"></textarea>`;
+$('#copy').addEventListener('click',async()=>{const m=$('#cmsg'),ta=$('#ctext');
+  if(!summary){m.textContent='업종을 먼저 골라 주세요.';return}
+  try{await navigator.clipboard.writeText(summary);m.textContent='복사했어요. 톡톡 대화창에 붙여넣기 하세요.';ta.hidden=true}
+  catch(err){ta.value=summary;ta.hidden=false;ta.focus();ta.select();m.textContent='자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사한 뒤 톡톡에 붙여넣어 주세요.'}});
+result();
+}
+</script>
+
+</body>
+</html>
